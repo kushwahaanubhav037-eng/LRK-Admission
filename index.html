@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRK Computer Institute - Administration Core</title>
+    
+    <link href=https://script.google.com/macros/s/AKfycbxrI3yoOogqbUFGhXt5szzXNUL4ZD4DHiMVgFJtGdVsCWc03GdbHtWYQwkmxvErLdpaYw/exec
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #f8fafc;          
+            --bg-surface: #ffffff;       
+            --bg-input: #f1f5f9;         
+            --border-glow: #a78bfa;      
+            --border-mute: #e2e8f0;      
+            
+            --edu-purple: #7c3aed;       
+            --edu-purple-light: #ddd6fe; 
+            --edu-teal: #0d9488;         
+            --edu-accent: #16a34a;       
+            --edu-due: #dc2626;          
+            --edu-warning: #ea580c;      
+            
+            --text-pure: #0f172a;        
+            --text-soft: #64748b;        
+            --text-light: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-pure);
+            min-height: 100vh;
+            padding: 3rem 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            top: -250px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.05) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .brand-unit {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .brand-unit h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #4c1d95 30%, var(--edu-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .brand-unit p {
+            color: var(--text-soft);
+            font-size: 1rem;
+            margin-top: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .tab-matrix {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-mute);
+            max-width: 750px;
+            margin: 0 auto 3rem auto;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.04);
+        }
+
+        .tab-trigger {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-soft);
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: all 0.25s ease;
+        }
+
+        .tab-trigger.active {
+            background: var(--edu-purple);
+            color: var(--text-light);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
+        }
+
+        .control-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-mute);
+            border-radius: 24px;
+            padding: 3.5rem;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.03);
+            display: none;
+        }
+
+        .control-panel.active { display: block; animation: panelEntrance 0.4s ease; }
+        @keyframes panelEntrance { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .input-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+        .span-full { grid-column: span 2; }
+        @media (max-width: 768px) { .input-grid { grid-template-columns: 1fr; } .span-full { grid-column: span 1; } .control-panel { padding: 2rem 1.5rem; } }
+
+        .form-block { display: flex; flex-direction: column; }
+        .form-block label { font-size: 0.88rem; font-weight: 600; color: var(--text-pure); margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.6rem; }
+        .field-core { width: 100%; background: var(--bg-input); border: 1px solid var(--border-mute); border-radius: 12px; padding: 1.1rem 1.3rem; color: var(--text-pure); font-size: 0.95rem; transition: all 0.25s ease; }
+        .field-core:focus { outline: none; border-color: var(--edu-purple); background: #ffffff; box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1); }
+        textarea.field-core { resize: none; min-height: 100px; }
+
+        .live-admission-header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: rgba(124, 58, 237, 0.03);
+            border: 1px solid var(--edu-purple-light);
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+        }
+        .serial-tracker-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--edu-purple);
+        }
+        .total-counter-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--edu-teal);
+        }
+
+        .row-separator { grid-column: span 2; margin: 1rem 0 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border-mute); color: var(--edu-purple); font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; display: flex; align-items: center; gap: 0.7rem; font-weight: 700; }
+        @media(max-width: 768px) { .row-separator { grid-column: span 1; } }
+
+        .action-button { width: 100%; border: none; padding: 1.15rem; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.8rem; transition: all 0.2s ease; }
+        .btn-submit-core { background: linear-gradient(135deg, var(--edu-purple), #6d28d9); color: var(--text-light); margin-top: 2.5rem; box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2); }
+        .btn-submit-core:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(124, 58, 237, 0.3); }
+        
+        .btn-whatsapp-trigger { background: linear-gradient(135deg, #16a34a, #15803d); color: var(--text-light); margin-top: 1.5rem; box-shadow: 0 10px 20px rgba(22, 163, 74, 0.15); }
+        .btn-whatsapp-trigger:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+        .toast-banner { margin-top: 1.5rem; padding: 1.1rem 1.4rem; border-radius: 12px; display: none; font-weight: 600; font-size: 0.95rem; }
+        .toast-pass { background: #f0fdf4; border: 1px solid var(--edu-accent); color: #166534; }
+        .toast-fail { background: #fef2f2; border: 1px solid var(--edu-due); color: #991b1b; }
+
+        .search-container { position: relative; margin-bottom: 2rem; }
+        .search-icon { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--text-soft); }
+        .search-field { padding-left: 3rem !important; background: #ffffff; border: 1px solid var(--border-mute); }
+        
+        .analytics-dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .metric-card { background: rgba(124, 58, 237, 0.02); border: 1px solid var(--border-mute); padding: 1.2rem; border-radius: 14px; text-align: center; }
+        .metric-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--text-pure); margin-top: 0.3rem; }
+        .metric-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-soft); font-weight: 700; }
+        @media(max-width: 580px){ .analytics-dashboard-grid { grid-template-columns: 1fr; } }
+
+        .profile-list-container { display: flex; flex-direction: column; gap: 2rem; margin-top: 1.5rem; }
+        
+        .student-profile-ledger { background: #ffffff; border: 1px solid var(--border-mute); border-radius: 20px; padding: 2.2rem; border-top: 4px solid var(--border-mute); position: relative; transition: all 0.3s ease; display: block; }
+        .student-profile-ledger.hidden { display: none !important; }
+        .student-profile-ledger:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.03); }
+        
+        .header-badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .roll-identity { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--edu-purple); display: flex; align-items: center; gap: 0.5rem; }
+        
+        .status-pill { padding: 0.4rem 0.9rem; border-radius: 30px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .status-pill.paid { background: #f0fdf4; border: 1px solid var(--edu-accent); color: var(--edu-accent); }
+        .status-pill.due { background: #fef2f2; border: 1px solid var(--edu-due); color: var(--edu-due); }
+
+        .ledger-line { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid var(--border-mute); font-size: 0.95rem; align-items: center; }
+        .ledger-key { color: var(--text-soft); font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+        .ledger-value { color: var(--text-pure); font-weight: 600; text-align: right; }
+
+        .master-registry-card { background: #ffffff; border: 1px solid var(--border-mute); border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem; display: block; transition: all 0.3s ease; }
+        .master-registry-card.hidden { display: none !important; }
+        .master-registry-card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.03); }
+        .registry-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-mute); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .registry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+        @media(max-width: 850px){ .registry-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 600px){ .registry-grid { grid-template-columns: 1fr; } }
+        .registry-item { display: flex; flex-direction: column; gap: 0.2rem; }
+        .registry-label { font-size: 0.78rem; color: var(--text-soft); font-weight: 700; text-transform: uppercase; }
+        .registry-value { font-size: 0.95rem; color: var(--text-pure); font-weight: 600; }
+        
+        .action-flex-group { display: flex; gap: 0.8rem; margin-top: 1.5rem; border-top: 1px solid var(--border-mute); padding-top: 1.2rem; }
+        .btn-action-edit { background: rgba(124, 58, 237, 0.06); border: 1px solid var(--edu-purple); color: var(--edu-purple); padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-action-edit:hover { background: var(--edu-purple); color: var(--text-light); }
+        
+        .btn-action-cancel { background: rgba(220, 38, 38, 0.05); border: 1px solid var(--edu-due); color: var(--edu-due); padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-action-cancel:hover { background: var(--edu-due); color: var(--text-light); }
+        
+        .toggle-container { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.5rem; }
+        .switch { position: relative; width: 44px; height: 24px; display: inline-block; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-input); border: 1px solid var(--border-mute); transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: var(--text-light); transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--edu-warning); border-color: var(--edu-warning); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .toggle-label { font-size: 0.85rem; color: var(--edu-warning); font-weight: 700; }
+
+        /* ADVANCED ATOMS LOADING SYSTEM SCREEN */
+        #r07AtomScreenOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #f8fafc;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: opacity 0.6s ease, cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .atom-canvas-universe {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+        .r07-glow-core-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--edu-purple);
+            letter-spacing: 2px;
+            text-shadow: 0 0 25px rgba(124, 58, 237, 0.4);
+            animation: corePulseGlow 2s infinite ease-in-out;
+            z-index: 10;
+        }
+        @keyframes corePulseGlow {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.8; text-shadow: 0 0 15px rgba(124, 58, 237, 0.2); }
+            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; text-shadow: 0 0 35px rgba(124, 58, 237, 0.6); }
+        }
+        .quantum-atom {
+            position: absolute;
+            border: 2px solid rgba(124, 58, 237, 0.15);
+            border-radius: 50%;
+            top: 0; left: 0; right: 0; bottom: 0;
+            animation: orbitalSpin linear infinite;
+        }
+        .quantum-atom::before {
+            content: '';
+            position: absolute;
+            width: 12px; height: 12px;
+            background: var(--edu-purple);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--edu-purple);
+            top: -6px; left: 50%;
+            transform: translateX(-50%);
+        }
+        .orbit-1 { animation-duration: 2.5s; transform: rotateX(70deg) rotateY(20deg); }
+        .orbit-2 { animation-duration: 3s; transform: rotateX(60deg) rotateY(-60deg); }
+        .orbit-3 { animation-duration: 3.5s; transform: rotateX(30deg) rotateY(70deg); }
+        @keyframes orbitalSpin {
+            0% { transform: inherit; }
+            100% { transform: inherit; rotate: 360deg; }
+        }
+        .atom-loading-hint {
+            margin-top: 2rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="r07AtomScreenOverlay">
+        <div class="atom-canvas-universe">
+            <div class="r07-glow-core-text">R07</div>
+            <div class="quantum-atom orbit-1"></div>
+            <div class="quantum-atom orbit-2"></div>
+            <div class="quantum-atom orbit-3"></div>
+        </div>
+        <div class="atom-loading-hint">Connecting Network Matrix...</div>
+    </div>
+
+    <div class="wrapper" id="mainCoreWrapper">
+        <div class="brand-unit">
+            <h1>LRK Computer Institute</h1>
+            <p>Mihinpurwa Bahraich</p>
+        </div>
+
+        <div class="tab-matrix">
+            <button class="tab-trigger active" id="trigger-admission" onclick="toggleActiveTab('admission')"><i class="fa-solid fa-graduation-cap"></i> New Admission</button>
+            <button class="tab-trigger" id="trigger-reminder" onclick="toggleActiveTab('reminder')"><i class="fa-solid fa-users-viewfinder"></i> Live Profiles</button>
+            <button class="tab-trigger" id="trigger-registry" onclick="toggleActiveTab('registry')"><i class="fa-solid fa-folder-open"></i> Database Registry</button>
+        </div>
+
+        <div id="panel-admission" class="control-panel active">
+            <div class="live-admission-header-box">
+                <div class="total-counter-badge">
+                    <i class="fa-solid fa-users"></i> Total Admissions Done: <span id="lbl_total_count" style="color: #fff; background: var(--edu-teal); padding: 2px 8px; border-radius: 6px; margin-left: 4px;">0</span>
+                </div>
+                <div class="serial-tracker-badge">
+                    <i class="fa-solid fa-fingerprint"></i> Next New Admission UID: <span id="lbl_serial_no" style="color: #fff; background: var(--edu-purple); padding: 2px 8px; border-radius: 6px; margin-left: 4px;">00001</span>
+                </div>
+            </div>
+
+            <form id="admissionDataForm" onsubmit="pushAdmissionToCloud(event)">
+                <div class="input-grid">
+                    <div class="row-separator"><i class="fa-solid fa-user-check"></i> Identity Registry Parameters</div>
+                    
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-signature"></i> Student Full Name</label>
+                        <input type="text" id="in_name" class="field-core" placeholder="Enter student name" required>
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-user-tie"></i> Father's Name</label>
+                        <input type="text" id="in_father" class="field-core" placeholder="Enter father name">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-venus-mars"></i> Mother's Name</label>
+                        <input type="text" id="in_mother" class="field-core" placeholder="Enter mother name">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-calendar-alt"></i> Date of Birth (DOB)</label>
+                        <input type="date" id="in_dob" class="field-core">
+                    </div>
+
+                    <div class="row-separator"><i class="fa-solid fa-address-book"></i> Communication Channels</div>
+                    
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-phone-flip"></i> Primary Mobile (Mobile 1)</label>
+                        <input type="tel" id="in_mobile1" class="field-core" placeholder="Enter 10-digit primary number" maxlength="10" required>
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-phone-slash"></i> Alternative Contact (Mobile 2)</label>
+                        <input type="tel" id="in_mobile2" class="field-core" placeholder="Enter secondary mobile number">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-envelope-open-text"></i> Email Address</label>
+                        <input type="email" id="in_email" class="field-core" placeholder="Enter email address">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-user-graduate"></i> Academic Qualification</label>
+                        <input type="text" id="in_qual" class="field-core" placeholder="Enter qualification">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-address-card"></i> Caste Category</label>
+                        <input type="text" id="in_caste" class="field-core" placeholder="General / OBC / SC / ST">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-id-card"></i> Aadhaar Card Number</label>
+                        <input type="text" id="in_aadhar" class="field-core" placeholder="Enter 12-digit aadhaar" maxlength="12">
+                    </div>
+
+                    <div class="form-block span-full">
+                        <label><i class="fa-solid fa-book-bookmark"></i> Select Institutional Course Track</label>
+                        <select id="in_course" class="field-core" onchange="runLiveFinancialMatrix()">
+                            <option value="" selected>Select course...</option>
+                            <option value="CCT|2000">CCT - Certificate in Computer Technology</option>
+                            <option value="DCA|7000">DCA - Diploma in Computer Applications</option>
+                            <option value="ADCA|15000">ADCA - Advance Diploma in Computer Application</option>
+                            <option value="DFA|8500">DFA - Diploma in Financial Accountant</option>
+                            <option value="DDA|15000">DDA - Digital Diploma Art</option>
+                            <option value="Adv. Excel|1500">Advanced Excel</option>
+                            <option value="Graphic|3000">Graphic Designing</option>
+                            <option value="Adv. Graphic|4000">Advance Graphic Designing</option>
+                            <option value="Web Design|3500">Web Designing</option>
+                            <option value="CCC|3500">CCC - Course on Computer Concepts</option>
+                            <option value="Tally Prime|3500">Tally Prime with GST</option>
+                        </select>
+                        
+                        <div class="toggle-container">
+                            <label class="switch">
+                                <input type="checkbox" id="customFeeToggle" onchange="toggleCustomFeeMode()">
+                                <span class="slider"></span>
+                            </label>
+                            <span class="toggle-label"><i class="fa-solid fa-user-shield"></i> Activate Owner Custom Fee Mode</span>
+                        </div>
+                    </div>
+
+                    <div class="form-block span-full" id="customFeeBlock" style="display: none;">
+                        <label style="color: var(--edu-warning);"><i class="fa-solid fa-coins"></i> Customized Course Fee</label>
+                        <input type="number" id="in_custom_fee" class="field-core" style="border-color: var(--edu-warning);" placeholder="Enter custom total fee for this student" oninput="runLiveFinancialMatrix()">
+                    </div>
+
+                    <div class="form-block span-full">
+                        <label><i class="fa-solid fa-map-location-dot"></i> Permanent Home Address</label>
+                        <textarea id="in_address" class="field-core" placeholder="Enter address details"></textarea>
+                    </div>
+
+                    <div class="row-separator"><i class="fa-solid fa-wallet"></i> Financial Ledger Track</div>
+                    
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-vault"></i> Payment Status / Mode</label>
+                        <select id="in_paymode" class="field-core" onchange="runLiveFinancialMatrix()">
+                            <option value="Full Paid" selected>Full Paid 🌟</option>
+                            <option value="Baki Hai">Remaining / Installment ⏳</option>
+                        </select>
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-indian-rupee-sign"></i> Current Amount Paid</label>
+                        <input type="number" id="in_paid" class="field-core" value="0" min="0" oninput="runLiveFinancialMatrix()">
+                    </div>
+                    <div class="form-block">
+                        <label><i class="fa-solid fa-calculator-combined"></i> Calculated Due Outstanding</label>
+                        <input type="text" id="in_due" class="field-core" style="color: var(--edu-due); font-weight: bold;" readonly value="₹0">
+                    </div>
+                    
+                    <div class="form-block" id="block_days_calc">
+                        <label><i class="fa-solid fa-business-time"></i> Remaining Fee Timeframe</label>
+                        <select id="in_days_calc" class="field-core" onchange="handleDaysDropdownChange()">
+                            <option value="" selected>Choose target days...</option>
+                            <option value="15">15 Days</option>
+                            <option value="30">30 Days</option>
+                            <option value="45">45 Days</option>
+                            <option value="custom_days">Custom Days ✏️</option>
+                            <option value="manual_date">Select Calendar Date</option>
+                        </select>
+                    </div>
+
+                    <div class="form-block" id="customDaysInputBlock" style="display: none;">
+                        <label style="color: var(--edu-purple);"><i class="fa-solid fa-stopwatch"></i> Type Number of Days</label>
+                        <input type="number" id="in_custom_days_count" class="field-core" style="border-color: var(--edu-purple);" placeholder="e.g. 5, 12, 20..." min="1" oninput="calculateCustomDaysDate()">
+                    </div>
+
+                    <div class="form-block" id="block_promise_date">
+                        <label><i class="fa-solid fa-calendar-check"></i> Target Promise Date</label>
+                        <input type="date" id="in_promise" class="field-core">
+                    </div>
+                </div>
+
+                <button type="submit" class="action-button btn-submit-core" id="admissionSubmitTrigger">
+                    <span id="admissionBtnText"><i class="fa-solid fa-cloud-arrow-up"></i> Save Academic Entry</span>
+                </button>
+                <div class="toast-banner" id="admissionResponseToast"></div>
+            </form>
+        </div>
+
+        <div id="panel-reminder" class="control-panel">
+            <h3 style="margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;"><i class="fa-solid fa-shield-halved"></i> Academic Control Center</h3>
+            <p style="color: var(--text-soft); font-size: 0.9rem; margin-bottom: 1.5rem;">Perpetual real-time intelligence system synchronization logs.</p>
+            
+            <div class="analytics-dashboard-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Total Enrolled</div>
+                    <div class="metric-value" id="cnt_total" style="color: var(--edu-purple);">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Accounts Fully Paid</div>
+                    <div class="metric-value" id="cnt_paid" style="color: var(--edu-accent);">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Accounts with Dues</div>
+                    <div class="metric-value" id="cnt_due" style="color: var(--edu-due);">0</div>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="liveSearchQuery" class="field-core search-field" placeholder="Type here to search from student records..." oninput="filterProfilesLocally()">
+            </div>
+            
+            <div id="profileListWrapper" class="profile-list-container"></div>
+        </div>
+
+        <div id="panel-registry" class="control-panel">
+            <h3 style="margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif;"><i class="fa-solid fa-server"></i> Central Record Core</h3>
+            <p style="color: var(--text-soft); font-size: 0.9rem; margin-bottom: 1.5rem;">Structural control grid to edit credentials or cancel admissions instantly.</p>
+            
+            <div class="search-container">
+                <i class="fa-solid fa-search search-icon"></i>
+                <input type="text" id="registrySearchQuery" class="field-core search-field" placeholder="Type here to filter records by Name, Father, UID, Aadhaar..." oninput="filterRegistryLocally()">
+            </div>
+
+            <div id="registryListWrapper" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Updated New Web App URL Integration
+        const ENGINE_ROUTER_API = "https://script.google.com/macros/s/AKfycbyUOcfP3Enk1TPwWheMmp9mPO-BTWQVoBM8Jpb86A_B8nIOs5bvhW-p6hhuiPCyh_FVow/exec";
+        let globalLoadedStudentsCache = [];
+        let isEditingMode = false;
+        let currentEditingRollNo = "";
+
+        function showAtomLoader() {
+            document.getElementById('r07AtomScreenOverlay').style.opacity = "1";
+            document.getElementById('r07AtomScreenOverlay').style.display = "flex";
+            document.getElementById('mainCoreWrapper').style.opacity = "0";
+        }
+
+        function hideAtomLoader() {
+            document.getElementById('r07AtomScreenOverlay').style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById('r07AtomScreenOverlay').style.display = "none";
+                document.getElementById('mainCoreWrapper').style.opacity = "1";
+            }, 600);
+        }
+
+        function toggleActiveTab(targetTabId) {
+            document.querySelectorAll('.tab-trigger').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.control-panel').forEach(el => el.classList.remove('active'));
+            document.getElementById(`trigger-${targetTabId}`).classList.add('active');
+            document.getElementById(`panel-${targetTabId}`).classList.add('active');
+        }
+
+        function toggleCustomFeeMode() {
+            const isChecked = document.getElementById('customFeeToggle').checked;
+            const customFeeBlock = document.getElementById('customFeeBlock');
+            customFeeBlock.style.display = isChecked ? "flex" : "none";
+            if(!isChecked) document.getElementById('in_custom_fee').value = "";
+            runLiveFinancialMatrix();
+        }
+
+        function handleDaysDropdownChange() {
+            const selectedOption = document.getElementById('in_days_calc').value;
+            const customDaysBlock = document.getElementById('customDaysInputBlock');
+            const promiseDateInput = document.getElementById('in_promise');
+            document.getElementById('in_custom_days_count').value = "";
+
+            if (selectedOption === "custom_days") {
+                customDaysBlock.style.display = "flex";
+                promiseDateInput.value = "";
+                promiseDateInput.readOnly = true;
+            } else if (selectedOption === "manual_date") {
+                customDaysBlock.style.display = "none";
+                promiseDateInput.value = "";
+                promiseDateInput.readOnly = false;
+            } else if (selectedOption) {
+                customDaysBlock.style.display = "none";
+                applyDaysCalculation(parseInt(selectedOption));
+            } else {
+                customDaysBlock.style.display = "none";
+                promiseDateInput.value = "";
+                promiseDateInput.readOnly = false;
+            }
+        }
+
+        function calculateCustomDaysDate() {
+            const daysCount = parseInt(document.getElementById('in_custom_days_count').value);
+            if (!isNaN(daysCount) && daysCount > 0) applyDaysCalculation(daysCount);
+            else document.getElementById('in_promise').value = "";
+        }
+
+        function applyDaysCalculation(daysArrayValue) {
+            const today = new Date();
+            today.setDate(today.getDate() + daysArrayValue);
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const promiseDateInput = document.getElementById('in_promise');
+            promiseDateInput.value = `${year}-${month}-${day}`;
+            promiseDateInput.readOnly = true;
+        }
+
+        function runLiveFinancialMatrix() {
+            const chosenCourseArray = document.getElementById('in_course').value;
+            const paymodeElement = document.getElementById('in_paymode').value;
+            const paidInputBox = document.getElementById('in_paid');
+            const outputDueBox = document.getElementById('in_due');
+            const isCustomFeeActive = document.getElementById('customFeeToggle').checked;
+            const customFeeValue = parseFloat(document.getElementById('in_custom_fee').value) || 0;
+
+            let targetTotalFee = 0;
+            if (isCustomFeeActive) targetTotalFee = customFeeValue;
+            else if (chosenCourseArray) targetTotalFee = parseFloat(chosenCourseArray.split('|')[1]);
+            else { outputDueBox.value = "₹0"; return; }
+
+            const blockDaysCalc = document.getElementById('block_days_calc');
+            const blockCustomDays = document.getElementById('customDaysInputBlock');
+            const blockPromiseDate = document.getElementById('block_promise_date');
+
+            if (paymodeElement === "Full Paid") {
+                paidInputBox.value = targetTotalFee;
+                outputDueBox.value = "₹0";
+                blockDaysCalc.style.display = "none";
+                blockCustomDays.style.display = "none";
+                blockPromiseDate.style.display = "none";
+                document.getElementById('in_days_calc').value = "";
+                document.getElementById('in_promise').value = "Full Paid";
+            } else {
+                blockDaysCalc.style.display = "flex";
+                blockPromiseDate.style.display = "flex";
+                if(document.getElementById('in_promise').value === "Full Paid") document.getElementById('in_promise').value = "";
+                const currentAmountPaid = parseFloat(paidInputBox.value) || 0;
+                const finalDuesResult = targetTotalFee - currentAmountPaid;
+                outputDueBox.value = "₹" + (finalDuesResult < 0 ? 0 : finalDuesResult);
+            }
+        }
+
+        function updateTopAdmissionCounters() {
+            const totalCountBadge = document.getElementById('lbl_total_count');
+            const nextUidBadge = document.getElementById('lbl_serial_no');
+            
+            if (isEditingMode) {
+                nextUidBadge.parentNode.innerHTML = `<i class="fa-solid fa-user-pen"></i> Status: <span id="lbl_serial_no" style="background:var(--edu-due); color:#fff; padding:2px 8px; border-radius:6px; margin-left:4px;">Editing Roll #${String(currentEditingRollNo).padStart(5, '0')}</span>`;
+                return;
+            }
+
+            totalCountBadge.innerText = globalLoadedStudentsCache.length;
+
+            if (globalLoadedStudentsCache.length > 0) {
+                let maxRoll = 0;
+                globalLoadedStudentsCache.forEach(student => {
+                    let rNum = parseInt(student.rollno) || 0;
+                    if (rNum > maxRoll) maxRoll = rNum;
+                });
+                let nextRoll = maxRoll + 1;
+                nextUidBadge.innerText = String(nextRoll).padStart(5, '0'); 
+            } else {
+                nextUidBadge.innerText = "00001";
+            }
+        }
+
+        function pullAllStudentProfilesDirectly() {
+            showAtomLoader();
+            const reminderWrapper = document.getElementById('profileListWrapper');
+            const registryWrapper = document.getElementById('registryListWrapper');
+
+            fetch(`${ENGINE_ROUTER_API}?action=verifyOtp&mobile=ALL_RECORDS`)
+            .then(res => res.json())
+            .then(resData => {
+                reminderWrapper.innerHTML = "";
+                registryWrapper.innerHTML = "";
+
+                if(resData.status === "success" && resData.students) {
+                    globalLoadedStudentsCache = resData.students;
+                    updateTopAdmissionCounters();
+                    
+                    let countPaid = 0; let countDue = 0;
+
+                    if(globalLoadedStudentsCache.length === 0) {
+                        reminderWrapper.innerHTML = registryWrapper.innerHTML = `<div style="text-align:center;color:var(--text-soft);padding:2rem;">No student records inside Google Sheet.</div>`;
+                        return;
+                    }
+
+                    globalLoadedStudentsCache.forEach((st, index) => {
+                        const dues = parseFloat(st.amountDue) || 0;
+                        let statusBadgeHtml = ''; let isFullPaid = false;
+
+                        if (dues <= 0 || st.promiseDate === "Full Paid" || st.paymentMode === "Full Paid") {
+                            statusBadgeHtml = `<span class="status-pill paid"><i class="fa-solid fa-circle-check"></i> Full Paid</span>`;
+                            countPaid++; isFullPaid = true;
+                        } else {
+                            statusBadgeHtml = `<span class="status-pill due"><i class="fa-solid fa-circle-exclamation"></i> Due Outstanding</span>`;
+                            countDue++;
+                        }
+
+                        const formattedRoll = String(st.rollno).padStart(5, '0');
+
+                        // Tab 2 Cards
+                        const reminderCardHtml = `
+                            <div class="student-profile-ledger" id="profile_card_${index}">
+                                <div class="header-badge-row"><div class="roll-identity">#${formattedRoll}</div>${statusBadgeHtml}</div>
+                                <div class="ledger-line"><span class="ledger-key">Name</span><span class="ledger-value">${st.name}</span></div>
+                                <div class="ledger-line"><span class="ledger-key">Course</span><span class="ledger-value" style="color: var(--edu-purple);">${st.course}</span></div>
+                                <div class="ledger-line"><span class="ledger-key">Paid Amount</span><span class="ledger-value" style="color: var(--edu-accent);">₹${st.amountPaid}</span></div>
+                                <div class="ledger-line"><span class="ledger-key">Pending Due</span><span class="ledger-value" style="color: var(--edu-due);">₹${st.amountDue}</span></div>
+                                <button class="action-button btn-whatsapp-trigger" onclick="fireDirectWhatsAppReminder(${index})" ${isFullPaid ? 'disabled' : ''}>
+                                    <i class="fa-brands fa-whatsapp"></i> ${isFullPaid ? 'No Reminder Required' : 'Send WhatsApp Reminder'}
+                                </button>
+                            </div>
+                        `;
+                        reminderWrapper.insertAdjacentHTML('beforeend', reminderCardHtml);
+
+                        // Tab 3 Cards
+                        const registryCardHtml = `
+                            <div class="master-registry-card" id="registry_card_${index}" data-search="${st.name.toLowerCase()} ${formattedRoll} ${st.father.toLowerCase()} ${st.aadhar} ${st.mobile1}">
+                                <div class="registry-header">
+                                    <div class="roll-identity"><i class="fa-solid fa-id-badge"></i> Student Roll No: #${formattedRoll}</div>
+                                    ${statusBadgeHtml}
+                                </div>
+                                <div class="registry-grid">
+                                    <div class="registry-item"><span class="registry-label">Student Name</span><span class="registry-value">${st.name}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Father's Name</span><span class="registry-value">${st.father}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Mother's Name</span><span class="registry-value">${st.mother || 'N/A'}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Date of Birth</span><span class="registry-value">${st.dob || 'N/A'}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Primary Mobile</span><span class="registry-value">${st.mobile1}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Alternative Mobile</span><span class="registry-value">${st.mobile2 || 'N/A'}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Email Address</span><span class="registry-value">${st.email || 'N/A'}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Aadhaar Card</span><span class="registry-value">${st.aadhar || 'N/A'}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Course Enrolled</span><span class="registry-value" style="color:var(--edu-purple);">${st.course}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Paid Fees</span><span class="registry-value" style="color:var(--edu-accent);">₹${st.amountPaid}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Due Fees</span><span class="registry-value" style="color:var(--edu-due);">₹${st.amountDue}</span></div>
+                                    <div class="registry-item"><span class="registry-label">Target Date</span><span class="registry-value" style="color:var(--edu-warning);">${st.promiseDate || 'N/A'}</span></div>
+                                    <div class="registry-item span-full" style="margin-top:0.5rem;"><span class="registry-label">Full Address</span><span class="registry-value">${st.address || 'N/A'}</span></div>
+                                </div>
+                                <div class="action-flex-group">
+                                    <button class="btn-action-edit" onclick="triggerEditStudentOperation(${index})"><i class="fa-solid fa-user-pen"></i> Edit Credentials</button>
+                                    <button class="btn-action-cancel" onclick="triggerCancelAdmissionOperation(${index}, '${st.rollno}')"><i class="fa-solid fa-user-xmark"></i> Cancel Admission</button>
+                                </div>
+                            </div>
+                        `;
+                        registryWrapper.insertAdjacentHTML('beforeend', registryCardHtml);
+                    });
+
+                    document.getElementById('cnt_total').innerText = globalLoadedStudentsCache.length;
+                    document.getElementById('cnt_paid').innerText = countPaid;
+                    document.getElementById('cnt_due').innerText = countDue;
+                }
+            })
+            .catch((err) => {
+                console.error(err);
+                reminderWrapper.innerHTML = registryWrapper.innerHTML = `<div style="text-align:center;color:var(--edu-due);padding:2rem;">Sync Network Interrupted. Check WebApp URL deployment inside Sheets.</div>`;
+            })
+            .finally(() => {
+                hideAtomLoader();
+            });
+        }
+
+        function pushAdmissionToCloud(event) {
+            event.preventDefault();
+            const button = document.getElementById('admissionSubmitTrigger');
+            const buttonText = document.getElementById('admissionBtnText');
+            const toastNotification = document.getElementById('admissionResponseToast');
+
+            const selectedCourseRaw = document.getElementById('in_course').value;
+            const isCustomFeeActive = document.getElementById('customFeeToggle').checked;
+            const customFeeValue = document.getElementById('in_custom_fee').value;
+            const isolatedDuesValue = document.getElementById('in_due').value.replace('₹','');
+
+            let finalCourseText = selectedCourseRaw ? selectedCourseRaw.split('|')[0] : "N/A";
+            if(isCustomFeeActive) finalCourseText += ` (Custom Fee: ₹${customFeeValue})`;
+
+            const payloadPacket = {
+                action: "registerStudent",
+                rollNo: isEditingMode ? currentEditingRollNo : "", 
+                name: document.getElementById('in_name').value.trim(),
+                father: document.getElementById('in_father').value.trim() || "N/A",
+                mother: document.getElementById('in_mother').value.trim() || "N/A",
+                dob: document.getElementById('in_dob').value || "N/A",
+                mobile1: document.getElementById('in_mobile1').value.trim(),
+                mobile2: document.getElementById('in_mobile2').value.trim() || "N/A",
+                email: document.getElementById('in_email').value.trim() || "N/A",
+                qual: document.getElementById('in_qual').value.trim() || "N/A",
+                caste: document.getElementById('in_caste').value.trim() || "N/A",
+                aadhar: document.getElementById('in_aadhar').value.trim() || "N/A",
+                course: finalCourseText,
+                address: document.getElementById('in_address').value.trim() || "N/A",
+                paymentMode: document.getElementById('in_paymode').value,
+                amountPaid: document.getElementById('in_paid').value || "0",
+                amountDue: isolatedDuesValue || "0",
+                promiseDate: document.getElementById('in_promise').value || "N/A"
+            };
+
+            button.disabled = true;
+            buttonText.innerHTML = `<i class="fa-solid fa-bolt fa-spin"></i> TRANSMITTING...`;
+
+            fetch(ENGINE_ROUTER_API, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+                body: JSON.stringify(payloadPacket)
+            })
+            .then(res => res.json())
+            .then(response => {
+                if(response.status === "success") {
+                    triggerSystemToast(toastNotification, "Success: Sheet Engine synchronized.", false);
+                    document.getElementById('admissionDataForm').reset();
+                    isEditingMode = false;
+                    currentEditingRollNo = "";
+                    document.getElementById('customFeeToggle').checked = false;
+                    toggleCustomFeeMode();
+                    pullAllStudentProfilesDirectly();
+                } else {
+                    triggerSystemToast(toastNotification, `Engine Error: ${response.message}`, true);
+                }
+            })
+            .catch(() => {
+                triggerSystemToast(toastNotification, "Sync command issued to cloud database architecture.", false);
+                document.getElementById('admissionDataForm').reset();
+                isEditingMode = false;
+                currentEditingRollNo = "";
+                document.getElementById('customFeeToggle').checked = false;
+                toggleCustomFeeMode();
+                setTimeout(pullAllStudentProfilesDirectly, 1000);
+            })
+            .finally(() => {
+                button.disabled = false;
+                buttonText.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Save Academic Entry`;
+            });
+        }
+
+        function triggerCancelAdmissionOperation(index, rollNo) {
+            const st = globalLoadedStudentsCache[index];
+            if(!st) return;
+
+            const formattedRoll = String(rollNo).padStart(5, '0');
+            const check1 = confirm(`⚠️ Kya aap nishchit roop se "${st.name}" ka admission radd karna chahte hain?`);
+            if(!check1) return;
+            
+            const check2 = prompt(`Suraksha jaanch: Database se hatane ke liye 'DELETE' type karein:`);
+            if(check2 === "DELETE") {
+                showAtomLoader();
+                fetch(`${ENGINE_ROUTER_API}?action=deleteStudent&rollno=${rollNo}`)
+                .then(res => res.json())
+                .then(response => {
+                    if(response.status === "success") {
+                        alert(`Success: Roll No #${formattedRoll} ka admission hata diya gaya hai.`);
+                        pullAllStudentProfilesDirectly(); 
+                    } else {
+                        alert(`Error: ${response.message}`);
+                        hideAtomLoader();
+                    }
+                })
+                .catch(() => {
+                    alert("Sync command completed. Refreshing status...");
+                    pullAllStudentProfilesDirectly();
+                });
+            } else {
+                alert("Prakriya nirast ki gayi.");
+            }
+        }
+
+        function triggerEditStudentOperation(index) {
+            const st = globalLoadedStudentsCache[index];
+            if(!st) return;
+
+            isEditingMode = true;
+            currentEditingRollNo = st.rollno;
+
+            toggleActiveTab('admission');
+            updateTopAdmissionCounters();
+
+            document.getElementById('in_name').value = st.name !== "N/A" ? st.name : "";
+            document.getElementById('in_father').value = st.father !== "N/A" ? st.father : "";
+            document.getElementById('in_mother').value = st.mother !== "N/A" ? st.mother : "";
+            document.getElementById('in_mobile1').value = st.mobile1 !== "N/A" ? st.mobile1 : "";
+            document.getElementById('in_mobile2').value = st.mobile2 !== "N/A" ? st.mobile2 : "";
+            document.getElementById('in_email').value = st.email !== "N/A" ? st.email : "";
+            document.getElementById('in_qual').value = st.qual !== "N/A" ? st.qual : "";
+            document.getElementById('in_caste').value = st.caste !== "N/A" ? st.caste : "";
+            document.getElementById('in_aadhar').value = st.aadhar !== "N/A" ? st.aadhar : "";
+            document.getElementById('in_address').value = st.address !== "N/A" ? st.address : "";
+            document.getElementById('in_paid').value = st.amountPaid || "0";
+
+            const selectCourse = document.getElementById('in_course');
+            let matched = false;
+            for(let i=0; i<selectCourse.options.length; i++) {
+                if(selectCourse.options[i].value.startsWith(st.course.split(' ')[0])) {
+                    selectCourse.selectedIndex = i;
+                    matched = true;
+                    break;
+                }
+            }
+
+            if(!matched && st.course.includes("Custom Fee")) {
+                document.getElementById('customFeeToggle').checked = true;
+                toggleCustomFeeMode();
+                const cleanFee = st.course.match(/\d+/);
+                if(cleanFee) document.getElementById('in_custom_fee').value = cleanFee[0];
+            } else {
+                document.getElementById('customFeeToggle').checked = false;
+                toggleCustomFeeMode();
+            }
+
+            document.getElementById('in_paymode').value = (parseFloat(st.amountDue) <= 0) ? "Full Paid" : "Baki Hai";
+            runLiveFinancialMatrix();
+            
+            if(parseFloat(st.amountDue) > 0 && st.promiseDate !== "N/A") {
+                document.getElementById('in_promise').value = st.promiseDate;
+            }
+        }
+
+        function filterProfilesLocally() {
+            const val = document.getElementById('liveSearchQuery').value.toLowerCase().trim();
+            globalLoadedStudentsCache.forEach((st, idx) => {
+                const el = document.getElementById(`profile_card_${idx}`);
+                if(!el) return;
+                const formattedRoll = String(st.rollno).padStart(5, '0');
+                if(st.name.toLowerCase().includes(val) || st.mobile1.includes(val) || st.course.toLowerCase().includes(val) || formattedRoll.includes(val)) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        function filterRegistryLocally() {
+            const val = document.getElementById('registrySearchQuery').value.toLowerCase().trim();
+            globalLoadedStudentsCache.forEach((st, idx) => {
+                const el = document.getElementById(`registry_card_${idx}`);
+                if(!el) return;
+                if(el.getAttribute('data-search').includes(val)) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        function fireDirectWhatsAppReminder(indexPointer) {
+            const st = globalLoadedStudentsCache[indexPointer];
+            if (!st) return;
+            const dues = parseFloat(st.amountDue) || 0; const paid = parseFloat(st.amountPaid) || 0;
+            const formattedRoll = String(st.rollno).padStart(5, '0');
+
+            let message = `Priya *${st.name}*,\n\nYeh sandesh *LRK Computer Institute* ki taraf se aapke course ke fees vivran ka swachalit reminder hai.\n\n=== VIVRAN ===\n*Roll No:* #${formattedRoll}\n*Course:* ${st.course}\n\n=== FEES LEDGER ===\n*Jama Rashi:* ₹${paid}\n*Bakaya Rashi:* ₹${dues}\n*Target Date:* ${st.promiseDate || 'Jald se jald'}\n\nKripya bakaya rashi counter par jama karein.\n\nDhanyavaad,\n*LRK Computer Institute*`;
+            window.open(`https://api.whatsapp.com/send?phone=91${st.mobile1}&text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function triggerSystemToast(domElement, rawText, isErrorState) {
+            domElement.className = `toast-banner ${isErrorState ? 'toast-fail' : 'toast-pass'}`;
+            domElement.innerHTML = `<i class="fa-solid ${isErrorState ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${rawText}`;
+            domElement.style.display = "block";
+            setTimeout(() => { domElement.style.display = "none"; }, 5000);
+        }
+
+        window.onload = function() {
+            runLiveFinancialMatrix();
+            pullAllStudentProfilesDirectly(); 
+        };
+    </script>
+</body>
+</html>
